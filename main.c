@@ -1,284 +1,126 @@
-
 #include <stdio.h>
-#include<stdlib.h>
+#include <stdlib.h>
+#include <string.h>
 #include "structures.h"
+#include "DATA_BASE.h"
 
+static void vider_ligne(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {}
+}
 
-void ticketplus(int *numero) 
-{
-    FILE *f = fopen("fichier1.txt", "r"); 
-    int TICKET = 0;
-
-    if (f == NULL) 
-    {
-        *numero = 0; 
-    } 
-    else 
-    {
-        while (fscanf(f, " %*[^0-9] %d %*[^\n]\n", &TICKET) != EOF);
-        
-        *numero = TICKET; 
-        fclose(f);
+static void liberer_file(node *debut) {
+    while (debut != NULL) {
+        node *suivant = debut->next;
+        free(debut);
+        debut = suivant;
     }
 }
 
-void attribuerlit(ListeObservation *observation, int *nombrelits)
-{
-    *nombrelits = *nombrelits + 1;
-    observation->numerolit = *nombrelits;
-}
-
-int main ()
-{
-    int nombre = 0 ;
- FILE *listesdespatients=NULL ;
-    int reponse , traitement ;
-    patient p ;
-    FileAttente file ;
-    file.debut = NULL;
-    file.fin = NULL;
-char phrase[300];
-int numerodobservation  = 0;
-int numerodessortie = 0 ;
-int numerodestransmis = 0 ;
-int nombretotal =0 ;
-int nombrelits = 0;
-
-FILE *filedobservations = NULL;
-ListeObservation *debutdobservations = NULL;
-reponse=1;
-    while (reponse !=0)
-{
-printf ("             Que voulez-vous faire ?\n");
-printf("0-Arreter le programme-\n");
-printf ("1-Prendre un ticket-\n");
- printf("2-Initialisation de la file d'observation\n -");
-       printf("  3-Afficher la file d'attente (historique)-\n");
-        printf( "4-Orienter vers le medecin-\n");
-        printf(" 5-Le nombre de patients sortis-\n");
-        printf(" 6-Initialiser la file d'attente-\n");
-        printf(" 7-Le nombre de patients observes-\n");
-       printf("  8-Le nombre total de patients-\n  ");
-       printf("9-Le nombre de patients transmis-\n") ;
-       printf("10-Afficher la liste d'observation-\n");
-      
-
-scanf ("%d",&reponse);
-
-if (reponse == 1) {
-
-   ticketplus(&nombre);
-p.ticket=nombre+1;
-printf("Veuillez remplir vos informations\n");  
-         printf ("Votre nom et prenom\n");
-        scanf(" %49[^\n]", p.nom);
-        printf ("Votre age\n");
-    scanf("%d", & p.age);
-     printf("Votre sexe\n");
-    scanf("%19s",p.sexe);
-    
-    listesdespatients= fopen("fichier1.txt","a");
-    if (listesdespatients == NULL)
-    {
-        perror("Erreur ouverture fichier1.txt");
-        continue;
+static void afficher_observations(const ListeObservation *debut) {
+    if (debut == NULL) {
+        printf("Aucun patient dans cette liste.\n");
+        return;
     }
-    fprintf(listesdespatients,"Ticket numero : %d  / Nom et prenom : %s / age : %d / Sexe : %s \n",p.ticket,p.nom,p.age,p.sexe);
-    fclose(listesdespatients);
-    node *chaine=malloc(sizeof(node));
-    if (chaine == NULL)
-    {
-        printf("Erreur allocation memoire\n");
-        continue;
-    }
-    chaine->record=p;
-    chaine->next=NULL;
-    if (file.debut == NULL)
-    {
-        file.debut = chaine;
-        file.fin=chaine;
-    } 
-    else
-    {
-     file.fin->next= chaine;
-     file.fin=chaine;  
-    }
-    
-
-      printf("Le patient est enregistre. Son ticket est : %d\n",p.ticket);
-}
-  if (reponse == 0)
-
-{
-  printf ("Vous avez arrete le programme");
-
-  return 0 ;
-
-}
-else if (reponse == 4)
-{
-    if (file.debut==NULL)
-    {
-        printf ("La file d'attente dans la RAM est vide\n");
-    } else
-    {
-        node *sort = file.debut;
-        printf("\nLe patient %s numero %d sort vers le medecin\n",sort->record.nom,sort->record.ticket);
-        file.debut=file.debut->next ;
-        
-        printf("Veuillez choisir :");
-        printf("1-Le patient sort-\n ");
-        printf("2-Le patient est sous observation -\n");
-        printf("3-Le patient est envoye dans un autre departement-\n ");
-        scanf("%d",&traitement);
-        if (traitement == 1)
-        {
-            printf("\nLe patient %s numero %d sort\n",sort->record.nom,sort->record.ticket);
-            numerodessortie = numerodessortie +1 ;
-        }else if (traitement == 2) 
-{
-    if (nombrelits >= MAXLITS)
-    {
-        printf("\nERREUR Impossible d'ajouter le patient : les lits d'observation sont pleins\n");
-    }
-    else {
-    
-    ListeObservation *chainedobservation = malloc(sizeof(ListeObservation));
-    if (chainedobservation == NULL)
-    {
-        printf("Erreur allocation memoire\n");
-        free(sort);
-        continue;
-    }
-    
-    attribuerlit(chainedobservation, &nombrelits);
-    printf("Le numero de lit attribue est : %d\n", chainedobservation->numerolit);
-
-    chainedobservation->record.ticket = sort->record.ticket;
-    chainedobservation->record.age = sort->record.age;
-    
-    int i = 0;
-    while (sort->record.nom[i] != '\0')
-    {
-        chainedobservation->record.nom[i] = sort->record.nom[i];
-        i++;
-    }
-    chainedobservation->record.nom[i] = '\0';
-
-    filedobservations = fopen("fichier2.txt", "a");
-    if (filedobservations != NULL)
-    {
-        fprintf(filedobservations, "Lit: %d / Nom: %s\n", chainedobservation->numerolit, sort->record.nom);
-        fclose(filedobservations);
-    }
-
-    chainedobservation->next = debutdobservations;
-    debutdobservations = chainedobservation;
-
-    printf("Le patient %s est au lit %d\n", sort->record.nom, chainedobservation->numerolit);
-    numerodobservation = numerodobservation +1 ;
-    }
-} else if (traitement == 3)
-{
-     printf("\nLe patient %s numero %d a ete transmis a un autre departement\n",sort->record.nom,sort->record.ticket);
-     numerodestransmis = numerodestransmis +1;
-}
-
-         
-       
-        if (file.debut== NULL)
-        {
-          file.debut= NULL ;
-          file.fin= NULL ;  
-        }
-        free(sort);
-        
-    }
-    
-} if (reponse == 3)
-{
-    listesdespatients = fopen("fichier1.txt", "r");
-    if (listesdespatients == NULL)
-    {
-        printf("\nLa file d'attente n'existe pas\n");
-    } else
-    {
-        
-while (fgets(phrase, 300, listesdespatients) != NULL) {
-    printf("%s", phrase);
-    if (phrase == NULL){
-        printf("La file d'attente est vide");
+    while (debut != NULL) {
+        printf("Ticket %d | %s | %d ans | %s | numero de lit %d\n",
+               debut->record.ticket, debut->record.nom, debut->record.age,
+               debut->record.sexe, debut->numerolit);
+        debut = debut->next;
     }
 }
-    }fclose(listesdespatients);
-    
-} if (reponse == 8)
-{
-    nombretotal = numerodessortie + numerodestransmis +numerodobservation ;
-    printf("Le nombre total de patients = %d\n",nombretotal);
-}
-if (reponse == 6)
-{
-     listesdespatients= fopen("fichier1.txt","w");
-     if (listesdespatients == NULL)
-     {
-        perror("Erreur ouverture fichier1.txt");
-        continue;
-     }
-        fclose(listesdespatients);
-    
-    file.debut = NULL;
-    file.fin = NULL;
-    nombre = 0;
-    printf("La file d'attente a ete initialisee\n");
 
-}if (reponse == 2)
-{
-filedobservations= fopen("fichier2.txt","w");
-        if (filedobservations == NULL)
-        {
-            perror("Erreur ouverture fichier2.txt");
-            continue;
-        }
-        fclose(filedobservations);
-        debutdobservations = NULL;
-        numerodobservation = 0;
-        nombrelits = 0;
-     printf("\nLa file d'observation a ete initialisee\n");
-}
-if (reponse == 5)
-{
-    printf("Le nombre de personnes sorties est : %d \n",numerodessortie);
-}if (reponse == 7)
-{
-    printf("Le nombre de personnes sous observation est\n :%d",numerodobservation);
-}if (reponse == 9)
-{
-    printf("Le nombre de personnes transmises est : %d \n",numerodestransmis);
-}
-if (reponse == 10)
-{
-    filedobservations = fopen("fichier2.txt","r");
-    if (filedobservations == NULL)
-    {
-      printf("\nLa file est vide");
-    } else {
-    
-while (fgets(phrase, 300, filedobservations) != NULL) {
-    if (phrase == NULL)
-    {
-      printf("La file d'observation est deja vide");
+static void liberer_observations(ListeObservation *debut) {
+    while (debut != NULL) {
+        ListeObservation *suivant = debut->next;
+        free(debut);
+        debut = suivant;
     }
-    else 
-    {
-        printf("%s", phrase);    }
-    
-    
-} fclose(filedobservations);
+}
 
+int main(void) {
+    sqlite3 *db = NULL;
+    FileAttente file = {NULL, NULL};
+    ListeObservation *observations = NULL;
+    int prochain_ticket, choix_menu, sortis = 0, transmis = 0;
+
+    if (sqlite3_open("clinique.db", &db) != SQLITE_OK || !cree_tble(db)) {
+        printf("Impossible d'ouvrir la base de donnees\n");
+        if (db != NULL) sqlite3_close(db);
+        return 1;
     }
+    prochain_ticket = prochain_numero_ticket(db);
 
-}
-}
-return 0 ;
+    do {
+        printf("\n--- Gestion du cabinet medical ---\n");
+        printf("1. Prendre un ticket\n2. Afficher la file d'attente\n3. Orienter le prochain patient\n");
+        printf("4. Afficher les patients en observation\n5. Nombre de patients sortis\n6. Nombre de patients transmis\n");
+        printf("7. Nombre de patients en observation\n8. Nombre total de patients traites\n0. Quitter\nChoix : ");
+        if (scanf("%d", &choix_menu) != 1) { vider_ligne(); choix_menu = -1; continue; }
+        vider_ligne();
+
+        if (choix_menu == 1) {
+            patient p;
+            printf("Nom : ");
+            if (scanf("%49s", p.nom) != 1) { vider_ligne(); continue; }
+            printf("Age : ");
+            if (scanf("%d", &p.age) != 1 || p.age < 0) { printf("Age invalide.\n"); vider_ligne(); continue; }
+            printf("Sexe : ");
+            if (scanf("%19s", p.sexe) != 1) { vider_ligne(); continue; }
+            vider_ligne();
+            p.ticket = prochain_ticket++;
+            node *nouveau = malloc(sizeof(node));
+            if (nouveau == NULL) { printf("Memoire insuffisante.\n"); continue; }
+            nouveau->record = p;
+            nouveau->next = NULL;
+            if (!ajouter_patient(db, &p, "attente", 0)) { printf("Erreur SQLite.\n"); free(nouveau); continue; }
+            if (file.fin == NULL) file.debut = nouveau;
+            else file.fin->next = nouveau;
+            file.fin = nouveau;
+            printf("Ticket numero %d attribue a %s.\n", p.ticket, p.nom);
+        } else if (choix_menu == 2) {
+            if (!afficher_patients(db, "attente")) printf("Erreur de lecture SQLite.\n");
+        } else if (choix_menu == 3) {
+            if (file.debut == NULL) { printf("La file d'attente est vide.\n"); continue; }
+            node *courant = file.debut;
+            int reponse;
+            printf("Patient %s (ticket %d) : 1-sortie, 2-observation, 3-transfert : ", courant->record.nom, courant->record.ticket);
+            if (scanf("%d", &reponse) != 1) { vider_ligne(); continue; }
+            vider_ligne();
+            if (reponse < 1 || reponse > 3) { printf("Choix invalide.\n"); continue; }
+            if (reponse == 2 && nombre_observations(db) >= MAXLITS) { printf("Les 20 lits sont occupes.\n"); continue; }
+            ListeObservation *nouvelle_observation = NULL;
+            if (reponse == 2) {
+                nouvelle_observation = malloc(sizeof(*nouvelle_observation));
+                if (nouvelle_observation == NULL) { printf("Memoire insuffisante.\n"); continue; }
+                nouvelle_observation->record = courant->record;
+                nouvelle_observation->numerolit = nombre_observations(db) + 1;
+                nouvelle_observation->next = observations;
+            }
+            if (!changer_statut(db, courant->record.ticket, reponse == 1 ? "sorti" : reponse == 2 ? "observation" : "transmis")) {
+                printf("Erreur lors de la mise a jour SQLite.\n");
+                free(nouvelle_observation);
+                continue;
+            }
+            if (nouvelle_observation != NULL) observations = nouvelle_observation;
+            file.debut = courant->next;
+            if (file.debut == NULL) file.fin = NULL;
+            if (reponse == 1) { sortis++; printf("Patient sorti.\n"); }
+            else if (reponse == 2) printf("Patient place au lit numero %d pour observation.\n", nouvelle_observation->numerolit);
+            else { transmis++; printf("Patient transmis.\n"); }
+            free(courant);
+        } else if (choix_menu == 4) {
+            afficher_observations(observations);
+        } else if (choix_menu == 5) printf("Patients sortis pendant cette session : %d\n", sortis);
+        else if (choix_menu == 6) printf("Patients transmis pendant cette session : %d\n", transmis);
+        else if (choix_menu == 7) printf("Lits occupes : %d/%d\n", nombre_observations(db), MAXLITS);
+        else if (choix_menu == 8) printf("Patients traites pendant cette session : %d\n", sortis + transmis);
+        else if (choix_menu != 0) printf("Choix invalide.\n");
+    } while (choix_menu != 0);
+
+    liberer_file(file.debut);
+    liberer_observations(observations);
+    sqlite3_close(db);
+    printf("Au revoir.\n");
+    return 0;
 }

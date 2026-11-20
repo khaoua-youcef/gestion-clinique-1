@@ -19,6 +19,8 @@ bool cree_tble (sqlite3*X ){
     return false ;
    }
 }
+
+
 int main(){
     bool  MN ;
 sqlite3 *db;
@@ -39,4 +41,3 @@ printf("il ya une erreur dans la base de donnes %s",sqlite3_errmsg(db));
 }
 
     return 0;
-}
