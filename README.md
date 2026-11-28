@@ -1,46 +1,45 @@
-# Gestion d'une clinique médicale
+# Gestion d'une clinique
 
-Application en C en ligne de commande pour gérer les tickets et l'orientation des patients d'une clinique. Les données des patients sont enregistrées avec SQLite dans le fichier `clinique.db`.
+Petit projet en C pour gérer les tickets des patients, leur passage chez le médecin et les patients en observation. Les informations sont gardées dans la base SQLite `clinique.db`.
 
-## Fonctionnalités
+## Fonctionnement
 
-- Enregistrer un patient avec son nom, son âge et son sexe.
-- Attribuer automatiquement un numéro de ticket.
-- Afficher les patients en attente.
-- Orienter le patient suivant vers une sortie, une observation ou un transfert.
-- Copier les patients orientés en observation dans une liste contenant leurs informations et leur numéro de lit.
-- Limiter l'observation à 20 lits.
-- Afficher le nombre de patients observés, sortis ou transmis pendant la session.
+- Un patient reçoit un ticket quand il arrive.
+- Les patients en attente sont gardés dans une file.
+- Le médecin peut faire sortir un patient, le placer en observation ou le transférer.
+- Les lits d'observation sont enregistrés dans la table `lits_observation`. Il y a 20 lits, numérotés de 1 à 20.
+- Quand un lit est libéré, le patient correspondant est marqué comme sorti.
 
 ## Menu
 
 | Choix | Action |
 |---:|---|
+| 0 | Arrêter le programme |
 | 1 | Prendre un ticket |
-| 2 | Afficher les patients en attente |
-| 3 | Orienter le prochain patient |
-| 4 | Afficher la liste d'observation et les numéros de lit |
-| 5 | Afficher le nombre de patients sortis pendant la session |
-| 6 | Afficher le nombre de patients transmis pendant la session |
-| 7 | Afficher le nombre de lits occupés |
-| 8 | Afficher le total des patients sortis ou transmis pendant la session |
-| 0 | Quitter |
+| 2 | Charger les patients en observation depuis la base |
+| 3 | Afficher l'historique des patients |
+| 4 | Orienter le prochain patient |
+| 5 | Compter les patients sortis |
+| 6 | Charger la file d'attente depuis la base |
+| 7 | Compter les patients en observation |
+| 8 | Compter tous les patients |
+| 9 | Compter les patients transmis |
+| 10 | Afficher la liste d'observation |
+| 11 | Libérer un lit en donnant son numéro |
 
-Lors de l'orientation (choix 3), saisir `1` pour une sortie, `2` pour placer le patient en observation ou `3` pour le transférer.
+Au choix 4, entrer `1` pour faire sortir le patient, `2` pour le placer en observation ou `3` pour le transférer. Les choix 2 et 6 rechargent les listes depuis la base de données.
 
-## Organisation des fichiers
+## Fichiers principaux
 
-- `main.c` : menu, file d'attente et liste des patients en observation.
-- `structures.h` : structures des patients, de la file et de la liste d'observation.
-- `DATA_BASE.c` et `DATA_BASE.h` : création et accès à la base SQLite.
-- `constantes.h` : tailles maximales et capacité des lits.
-- `clinique.db` : base de données créée à l'exécution.
-
-La base SQLite conserve les patients et leur statut. La file d'attente, la liste d'observation en mémoire et les compteurs de sorties/transferts sont propres à la session et repartent à zéro au redémarrage.
+- `main.c` contient le menu et les actions du programme.
+- `DATA_BASE.c` et `DATA_BASE.h` gèrent les échanges avec SQLite.
+- `structures.h` contient les structures utilisées pour les patients et les listes.
+- `constantes.h` contient les tailles maximales, dont la limite de 20 lits.
+- `clinique.db` contient les données sauvegardées.
 
 ## Compilation
 
-Avec GCC et la bibliothèque SQLite installée :
+Avec GCC et SQLite installés :
 
 ```sh
 gcc main.c DATA_BASE.c -o clinique -lsqlite3
@@ -52,4 +51,6 @@ Puis lancer le programme :
 ./clinique
 ```
 
-Sous Windows avec MinGW, l'exécutable produit peut être nommé `clinique.exe`.
+## Licence
+
+Ce projet est distribué sous la licence GNU General Public License, version 3 (GPL-3.0-only). Le texte complet se trouve dans le fichier `LICENSE`.
