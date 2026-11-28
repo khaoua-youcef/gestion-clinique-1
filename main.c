@@ -126,8 +126,11 @@ int main(void) {
         else if (choix_menu == 6) {
             liberer_file(file.debut);
             file.debut = file.fin = NULL;
-            if (!charger_file(db, &file)) printf("Erreur d'initialisation de la file d'attente.\n");
-            else printf("File d'attente initialisee.\n");
+            if (!vider_file_attente(db)) printf("Erreur lors de la reinitialisation de la file d'attente.\n");
+            else {
+                prochain_ticket = prochain_numero_ticket(db);
+                printf("File d'attente vide. L'historique des patients traites est conserve.\n");
+            }
         } else if (choix_menu == 7) printf("Nombre de patients observes : %d\n", nombre_observations(db));
         else if (choix_menu == 8) printf("Nombre total de patients : %d\n", nombre_total(db));
         else if (choix_menu == 9) printf("Nombre de patients transmis : %d\n", nombre_statut(db, "transmis"));

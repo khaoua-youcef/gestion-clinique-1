@@ -17,5 +17,6 @@ bool charger_file(sqlite3 *db, FileAttente *file);
 bool charger_observations(sqlite3 *db, ListeObservation **observations);
 bool changer_statut_lit(sqlite3 *db, int ticket, const char *statut, int lit);
 int prochain_numero_ticket(sqlite3 *db);
+bool vider_file_attente(sqlite3 *db);
 
 #endif

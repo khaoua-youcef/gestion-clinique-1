@@ -188,6 +188,10 @@ int prochain_numero_ticket(sqlite3 *db) {
     return numero;
 }
 
+bool vider_file_attente(sqlite3 *db) {
+    return sqlite3_exec(db, "DELETE FROM patiant WHERE statut='attente'", NULL, NULL, NULL) == SQLITE_OK;
+}
+
 bool placer_observation(sqlite3 *db, int ticket, int *lit) {
     int numero_lit;
     sqlite3_stmt *requete = NULL;
