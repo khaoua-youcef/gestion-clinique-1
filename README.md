@@ -42,3 +42,12 @@ Statuts possibles : `attente`, `observation`, `sorti`, `transmis`.
 Les patients, leur statut et l'occupation des lits sont conservés dans `clinique.db` entre deux lancements. La file d'attente et la liste d'observation en mémoire sont reconstruites depuis la base (menus 6 et 2).
 
 Les compteurs
+## Licence
+
+Ce projet est distribué sous licence GNU GPL v3. Voir le fichier [LICENSE](LICENSE) pour le texte complet.
+
+SQLite, utilisé par ce projet, est dans le domaine public, ce qui est compatible avec la GPL.
+
+## Auteur
+
+Khaoua Youcef
